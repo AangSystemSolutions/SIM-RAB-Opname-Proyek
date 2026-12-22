@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIM RAB &amp; Opname Proyek</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --navy-950: #0F172A;
+      --navy-900: #1E293B;
+      --navy-800: #334155;
+      --blue-800: #1E3A8A;
+      --blue-700: #1D4ED8;
+      --amber-500: #F59E0B;
+      --amber-200: #FDE68A;
+      --teal-700: #0F766E;
+      --green-600: #16A34A;
+      --green-100: #DCFCE7;
+      --green-800: #166534;
+      --yellow-600: #D97706;
+      --yellow-100: #FEF3C7;
+      --yellow-800: #92400E;
+      --red-600: #DC2626;
+      --red-700: #B91C1C;
+      --red-100: #FEE2E2;
+      --red-800: #991B1B;
+      --slate-50: #F8FAFC;
+      --slate-100: #F1F5F9;
+      --slate-200: #E2E8F0;
+      --slate-400: #94A3B8;
+      --slate-500: #64748B;
+      --slate-700: #334155;
+      --white: #FFFFFF;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--slate-100);
+      color: var(--navy-950);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+    .hidden { display: none !important; }
+
+    /* ==================== LOGIN SCREEN ==================== */
+    #layoutLogin {
+      min-height: 100vh;
+      background: var(--navy-950);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .login-wrap {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+    .login-badge {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 16px;
+      background: var(--amber-500);
+      color: var(--navy-950);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+    }
+    .login-title { color: #fff; font-size: 22px; font-weight: 800; }
+    .login-sub { color: var(--slate-400); font-size: 13px; margin: 4px 0 24px; }
+    .login-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      text-align: left;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .login-card h2 { font-size: 17px; margin-bottom: 16px; color: var(--navy-950); }
+
+    /* ==================== FORM CONTROLS ==================== */
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-500);
+      margin-bottom: 4px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--navy-950);
+      background: #fff;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .form-control:focus { border-color: var(--blue-800); }
+    .form-control:disabled { background: var(--slate-100); color: var(--slate-500); cursor: not-allowed; }
+    .pass-wrap { position: relative; }
+    .pass-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--slate-500);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* ==================== BUTTONS ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .15s, transform .05s;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--blue-800); color: #fff; }
+    .btn-teal { background: var(--teal-700); color: #fff; }
+    .btn-amber { background: var(--amber-500); color: var(--navy-950); }
+    .btn-green { background: var(--green-600); color: #fff; }
+    .btn-danger { background: var(--red-600); color: #fff; }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid #CBD5E1;
+      color: var(--navy-950);
+    }
+    .btn-outline-light {
+      background: transparent;
+      border: 1px solid #475569;
+      color: #fff;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    /* ==================== MAIN APP SHELL ==================== */
+    #layoutMain {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .topbar {
+      background: var(--navy-950);
+      color: #fff;
+      padding: 14px 18px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .topbar-inner { max-width: 1200px; margin: 0 auto; }
+    .topbar-row1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .company-name { color: var(--amber-500); font-size: 12px; font-weight: 700; }
+    .user-name { color: #fff; font-size: 16px; font-weight: 800; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .role-badge {
+      background: var(--blue-800);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+    .project-bar {
+      margin-top: 10px;
+      background: var(--navy-900);
+      border-radius: 10px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    #spinnerProyek {
+      flex: 1;
+      min-width: 200px;
+      background: var(--navy-900);
+      color: #fff;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+    #spinnerProyek option { background: var(--navy-900); color: #fff; }
+    .rab-badge {
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--navy-800);
+      color: var(--amber-200);
+      white-space: nowrap;
+    }
+    .rab-badge.locked { background: var(--red-700); color: #fff; }
+
+    /* ==================== CONTENT WRAPPER ==================== */
+    .main-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+      flex: 1;
+    }
+
+    /* ==================== ALERT BANNER ==================== */
+    .alert-banner {
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .alert-HIJAU { background: var(--green-100); color: var(--green-800); border-left: 5px solid var(--green-600); }
+    .alert-KUNING { background: var(--yellow-100); color: var(--yellow-800); border-left: 5px solid var(--yellow-600); }
+    .alert-MERAH { background: var(--red-100); color: var(--red-800); border-left: 5px solid var(--red-600); }
+
+    /* ==================== KPI GRID ==================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 768px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 11px; color: var(--slate-500); font-weight: 600; }
+    .kpi-value { font-size: 16px; font-weight: 800; margin-top: 4px; color: var(--navy-950); word-break: break-word; }
+
+    /* ==================== PROGRESS CARD ==================== */
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .prog-label { font-size: 12px; font-weight: 700; color: var(--navy-950); margin-bottom: 5px; display: flex; justify-content: space-between; }
+    .prog-track {
+      width: 100%;
+      height: 11px;
+      background: var(--slate-200);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .prog-fill { height: 100%; border-radius: 99px; transition: width .35s ease; }
+    .pending-summary { font-size: 12px; color: #475569; margin-top: 4px; font-weight: 500; }
+
+    /* ==================== CATEGORY CHART ==================== */
+    .chart-row { margin-bottom: 10px; }
+    .chart-row-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    .chart-bars { display: flex; flex-direction: column; gap: 3px; }
+    .chart-bar-bg { background: var(--slate-100); height: 8px; border-radius: 6px; overflow: hidden; }
+    .chart-bar-rab { background: #94A3B8; height: 100%; border-radius: 6px; }
+    .chart-bar-real { background: var(--blue-800); height: 100%; border-radius: 6px; }
+    .chart-bar-real.over { background: var(--red-600); }
+
+    /* ==================== MENU GRID ==================== */
+    .section-title { font-size: 15px; font-weight: 800; color: var(--navy-950); margin: 14px 0 10px; }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) { .menu-grid { grid-template-columns: repeat(2, 1fr); } }
+    .menu-card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform .12s, box-shadow .12s;
+      border: 1.5px solid transparent;
+    }
+    .menu-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,23,42,0.12); border-color: #CBD5E1; }
+    .menu-strip { width: 38px; height: 4px; border-radius: 4px; margin-bottom: 10px; }
+    .menu-title { font-size: 13.5px; font-weight: 800; color: var(--navy-950); }
+    .menu-sub { font-size: 11.5px; color: var(--slate-500); margin-top: 3px; }
+
+    /* ==================== WORKSPACE HEADER & CARDS ==================== */
+    .workspace-header {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .workspace-left { display: flex; align-items: center; gap: 10px; }
+    .workspace-title { font-size: 16px; font-weight: 800; color: var(--navy-950); }
+    .workspace-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .workspace-summary {
+      background: var(--slate-200);
+      color: var(--navy-900);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .info-card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 10px;
+    }
+    .info-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .info-card-title { font-size: 14.5px; font-weight: 800; color: var(--navy-950); }
+    .status-badge {
+      padding: 3px 9px;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+    }
+    .info-card-body {
+      margin-top: 7px;
+      font-size: 12.5px;
+      color: var(--slate-700);
+      white-space: pre-line;
+    }
+    .info-card-actions {
+      margin-top: 11px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .empty-state {
+      text-align: center;
+      color: var(--slate-500);
+      padding: 40px 16px;
+      background: #fff;
+      border-radius: var(--radius);
+      font-size: 13.5px;
+    }
+
+    /* ==================== MODAL ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .modal-header {
+      padding: 15px 18px;
+      background: var(--navy-950);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 { font-size: 15.5px; font-weight: 800; }
+    .modal-close {
+      background: none;
+      border: none;
+      color: #CBD5E1;
+      font-size: 22px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--slate-200);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--slate-50);
+    }
+
+    /* ==================== LIVE CAMERA MODAL ==================== */
+    .cam-video {
+      width: 100%;
+      border-radius: 10px;
+      background: #000;
+      max-height: 320px;
+      object-fit: cover;
+    }
+    .photo-preview-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      background: var(--slate-200);
+      border-radius: 10px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
+    .photo-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 600px) { .photo-grid-2 { grid-template-columns: 1fr; } }
+
+    /* ==================== LOADING & TOAST ==================== */
+    #layoutLoading {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+    .loading-card {
+      background: #fff;
+      padding: 22px 28px;
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    .spinner-ring {
+      width: 38px;
+      height: 38px;
+      border: 4px solid var(--slate-200);
+      border-top-color: var(--blue-800);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #toastContainer {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 440px);
+      pointer-events: none;
+    }
+    .toast-item {
+      background: var(--navy-950);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+      border-left: 4px solid var(--amber-500);
+    }
+    .toast-item.error { border-left-color: var(--red-600); }
+    .toast-item.success { border-left-color: var(--green-600); }
+
+    /* ==================== CLIENT PORTAL TABLE ==================== */
+    .table-wrap { overflow-x: auto; }
+    table.clean-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.clean-table th, table.clean-table td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--slate-200);
+      text-align: left;
+    }
+    table.clean-table th { background: var(--slate-100); font-weight: 700; color: var(--navy-900); }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. LAYAR LOGIN ==================== -->
+  <div id="layoutLogin">
+    <div class="login-wrap">
+      <div class="login-badge">RAB</div>
+      <div class="login-title">SIM RAB &amp; Opname Proyek</div>
+      <div class="login-sub">Kontrol Anggaran, Opname GPS &amp; Progress Claim</div>
+
+      <div class="login-card">
+        <h2>Masuk ke Sistem</h2>
+        <form id="formLogin" onsubmit="doLogin(event)">
+          <div class="form-group">
+            <label for="etLoginUser">Username atau Email</label>
+            <input id="etLoginUser" class="form-control" type="text" placeholder="owner / admin / mandor" required />
+          </div>
+          <div class="form-group">
+            <label for="etLoginPass">Password</label>
+            <div class="pass-wrap">
+              <input id="etLoginPass" class="form-control" type="password" placeholder="Masukkan password" required />
+              <button type="button" class="pass-toggle" onclick="togglePassVisibility()">Lihat</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" style="padding:13px;margin-top:6px;">
+            MASUK SEKARANG
+          </button>
+        </form>
+        <p style="text-align:center;font-size:12px;color:#64748B;margin-top:14px;">
+          Akun demo: <strong>owner</strong> / <strong>admin</strong> / <strong>mandor</strong> (pass: <strong>123456</strong>)
+        </p>
+        <hr style="border:none;border-top:1px solid #E2E8F0;margin:14px 0;">
+        <button type="button" class="btn btn-outline btn-block btn-sm" onclick="promptOpenClientPortal()">
+          Buka Portal Progres Klien (Read-Only)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. PORTAL KLIEN PUBLIK (READ-ONLY) ==================== -->
+  <div id="layoutClientPortal" class="hidden">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-row1">
+          <div>
+            <div id="clientCompany" class="company-name">PORTAL PROGRES KLIEN</div>
+            <div id="clientProjectTitle" class="user-name">Memuat proyek...</div>
+          </div>
+          <div class="topbar-actions">
+            <span class="role-badge" style="background:#0F766E;">KLIEN (READ-ONLY)</span>
+            <button class="btn btn-outline-light btn-sm" onclick="exitClientPortal()">Ke Login</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="main-container" id="clientPortalBody"></div>
+  </div>
+
+  <!-- ==================== 3. LAYAR UTAMA (DASHBOARD & WORKSPACE) ==================== -->
+  <div id="layoutMain" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-row1">
+          <div>
+            <div id="tvHeaderCompany" class="company-name">SIM RAB &amp; Opname Proyek</div>
+            <div id="tvHeaderUser" class="user-name">Pengguna</div>
+          </div>
+          <div class="topbar-actions">
+            <span id="tvHeaderRole" class="role-badge">OWNER</span>
+            <button class="btn btn-outline-light btn-sm" id="btnCopyClientLink" onclick="copyClientPortalLink()" title="Salin link read-only untuk Klien">Link Klien</button>
+            <button class="btn btn-outline-light btn-sm" onclick="loadDashboardData()">Sync</button>
+            <button class="btn btn-danger btn-sm" onclick="doLogout()">Keluar</button>
+          </div>
+        </div>
+        <div class="project-bar">
+          <select id="spinnerProyek" onchange="onProjectChanged()"></select>
+          <span id="tvStatusRabBadge" class="rab-badge">RAB: DRAFT</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- DASHBOARD -->
+      <section id="scrollDashboard">
+        <div id="cardAlertBanner" class="alert-banner alert-HIJAU">Status Biaya: AMAN</div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label" id="lblKpi1">Kontrak + Addendum</div>
+            <div class="kpi-value" id="tvKpiKontrak">Rp 0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" id="lblKpi2">Realisasi (Mat+Upah)</div>
+            <div class="kpi-value" id="tvKpiRealisasi" style="color:#1E3A8A;">Rp 0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" id="lblKpi3">Selisih / Variance</div>
+            <div class="kpi-value" id="tvKpiVariance" style="color:#16A34A;">Rp 0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" id="lblKpi4">Progres Fisik Approved</div>
+            <div class="kpi-value" id="tvKpiProgres" style="color:#D97706;">0%</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="prog-label">
+            <span id="tvLabelProgresFisik">Progres Fisik Lapangan (Approved): 0%</span>
+          </div>
+          <div class="prog-track">
+            <div id="pbProgresFisik" class="prog-fill" style="width:0%;background:#16A34A;"></div>
+          </div>
+          <div class="prog-label">
+            <span id="tvLabelSerapanBiaya">Serapan Biaya terhadap RAB: 0%</span>
+          </div>
+          <div class="prog-track">
+            <div id="pbSerapanBiaya" class="prog-fill" style="width:0%;background:#1E3A8A;"></div>
+          </div>
+          <div id="tvPendingSummary" class="pending-summary">Antrean Pending: -</div>
+        </div>
+
+        <div id="cardCategoryChart" class="card hidden">
+          <div style="font-size:13.5px;font-weight:800;margin-bottom:10px;color:#0F172A;">
+            Perbandingan RAB vs Realisasi per Kategori
+          </div>
+          <div id="containerCategoryChart"></div>
+        </div>
+
+        <div class="section-title">Menu Operasional</div>
+        <div id="gridMenuContainer" class="menu-grid"></div>
+
+        <div class="section-title">Pantauan Variance Item RAB</div>
+        <div id="containerOverbudgetPreview"></div>
+      </section>
+
+      <!-- WORKSPACE SUB-MENU -->
+      <section id="layoutWorkspace" class="hidden">
+        <div class="workspace-header">
+          <div class="workspace-left">
+            <button class="btn btn-outline btn-sm" onclick="showDashboardScreen()">&lt; Kembali</button>
+            <div id="tvWorkspaceTitle" class="workspace-title">Modul</div>
+          </div>
+          <div class="workspace-actions">
+            <button id="btnWorkspaceSecondary" class="btn btn-outline btn-sm hidden">Aksi 2</button>
+            <button id="btnWorkspaceAction" class="btn btn-primary btn-sm">+ Tambah</button>
+          </div>
+        </div>
+        <div id="tvWorkspaceSummary" class="workspace-summary">Ringkasan</div>
+        <div id="containerWorkspaceItems"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL FORM / PREVIEW ==================== -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">Judul Modal</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL LIVE CAMERA ==================== -->
+  <div id="cameraBackdrop" class="modal-backdrop hidden" style="z-index:150;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="cameraModalTitle">Live Camera GPS</h3>
+        <button class="modal-close" onclick="closeLiveCamera()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="camGpsBadge" style="font-size:12px;padding:8px 10px;border-radius:8px;background:#FEF3C7;color:#92400E;margin-bottom:10px;font-weight:600;">
+          Mendeteksi koordinat GPS...
+        </div>
+        <video id="camVideo" class="cam-video" autoplay playsinline muted></video>
+        <div id="camFallbackBox" class="hidden" style="margin-top:10px;text-align:center;">
+          <p style="font-size:12.5px;color:#475569;margin-bottom:8px;">
+            Kamera langsung browser tidak tersedia/diblokir. Gunakan kamera HP/file di bawah:
+          </p>
+          <input id="camFileInput" type="file" accept="image/*" capture="environment" class="form-control" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline btn-sm" onclick="closeLiveCamera()">Batal</button>
+        <button id="btnSwitchCam" class="btn btn-outline btn-sm" onclick="switchCameraFacing()">Putar Kamera</button>
+        <button id="btnSnapPhoto" class="btn btn-primary btn-sm" onclick="snapLivePhoto()">Ambil Foto + Watermark GPS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OVERLAY LOADING ==================== -->
+  <div id="layoutLoading" class="hidden">
+    <div class="loading-card">
+      <div class="spinner-ring"></div>
+      <div id="tvLoadingText" style="font-size:13px;font-weight:700;color:#0F172A;">Menyinkronkan data...</div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toastContainer"></div>
+
+<script>
+  /* ==================== KONFIGURASI API (SINKRON 100% DENGAN ApiService.kt) ==================== */
+  const BASE_URL = "https://script.google.com/macros/s/AKfycbyhpr8y7W8JIQahQ65UlFA8EvAL7esHake2SPz76P33-3Cab1IDUpwHmj9of1pLRKni/exec";
+
+  /* ==================== STATE GLOBAL ==================== */
+  let currentUserId = "";
+  let currentUsername = "";
+  let currentNama = "";
+  let currentRole = "";
+  let selectedProyekId = "";
+  let currentMenuKey = "DASHBOARD";
+  let dashboardData = null;
+
+  // State Live Camera
+  let activeStream = null;
+  let camFacingMode = "environment";
+  let camCallback = null;
+  let camTag = "DOKUMENTASI";
+  let camItemLabel = "-";
+  let liveGps = { lat: 0, lng: 0, dist: 0, addr: "GPS belum aktif / tidak diizinkan" };
+
+  /* ==================== API CLIENT ==================== */
+  async function apiPost(payload) {
+    const res = await fetch(BASE_URL, {
+      method: "POST",
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    const text = await res.text();
+    let json;
+    try {
+      json = JSON.parse(text);
+    } catch (e) {
+      throw new Error("Respons server bukan JSON valid. Pastikan GAS sudah di-deploy ulang (Anyone).");
+    }
+    if (json.status !== "ok") {
+      throw new Error(json.message || "Terjadi kesalahan dari server.");
+    }
+    return json;
+  }
+
+  async function apiGet(params) {
+    const qs = new URLSearchParams(params).toString();
+    const res = await fetch(BASE_URL + "?" + qs, { method: "GET", redirect: "follow" });
+    const json = await res.json();
+    if (json.status !== "ok") {
+      throw new Error(json.message || "Gagal memuat data.");
+    }
+    return json;
+  }
+
+  /* ==================== INIT & ROUTING ==================== */
+  window.addEventListener("DOMContentLoaded", () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const view = urlParams.get("view");
+    const kode = urlParams.get("kode") || urlParams.get("id_proyek");
+    if (view === "client" && kode) {
+      openClientPortal(kode);
+      return;
+    }
+    restoreSessionOrShowLogin();
+  });
+
+  function togglePassVisibility() {
+    const inp = document.getElementById("etLoginPass");
+    const btn = document.querySelector(".pass-toggle");
+    if (inp.type === "password") {
+      inp.type = "text";
+      btn.textContent = "Sembunyi";
+    } else {
+      inp.type = "password";
+      btn.textContent = "Lihat";
+    }
+  }
+
+  function restoreSessionOrShowLogin() {
+    try {
+      const raw = localStorage.getItem("sim_rab_session");
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (s && s.username) {
+          currentUserId = s.id_user || "";
+          currentUsername = s.username;
+          currentNama = s.nama_lengkap || "";
+          currentRole = s.role || "";
+          openMainScreen();
+          return;
+        }
+      }
+    } catch (_) {}
+    document.getElementById("layoutLogin").classList.remove("hidden");
+    document.getElementById("layoutMain").classList.add("hidden");
+    document.getElementById("layoutClientPortal").classList.add("hidden");
+  }
+
+  async function doLogin(e) {
+    e.preventDefault();
+    const username = document.getElementById("etLoginUser").value.trim();
+    const password = document.getElementById("etLoginPass").value.trim();
+    if (!username || !password) {
+      showToast("Username dan password wajib diisi.", "error");
+      return;
+    }
+    showLoading("Memverifikasi akun...");
+    try {
+      const res = await apiPost({ action: "login", username, password });
+      const u = res.user;
+      currentUserId = u.id_user || "";
+      currentUsername = u.username || "";
+      currentNama = u.nama_lengkap || "";
+      currentRole = u.role || "";
+      localStorage.setItem("sim_rab_session", JSON.stringify({
+        id_user: currentUserId,
+        username: currentUsername,
+        nama_lengkap: currentNama,
+        role: currentRole
+      }));
+      hideLoading();
+      openMainScreen();
+    } catch (err) {
+      hideLoading();
+      showToast(err.message, "error");
+    }
+  }
+
+  function doLogout() {
+    localStorage.removeItem("sim_rab_session");
+    currentUserId = "";
+    currentUsername = "";
+    currentNama = "";
+    currentRole = "";
+    selectedProyekId = "";
+    currentMenuKey = "DASHBOARD";
+    dashboardData = null;
+    document.getElementById("etLoginPass").value = "";
+    document.getElementById("layoutMain").classList.add("hidden");
+    document.getElementById("layoutLogin").classList.remove("hidden");
+  }
+
+  function openMainScreen() {
+    document.getElementById("layoutLogin").classList.add("hidden");
+    document.getElementById("layoutClientPortal").classList.add("hidden");
+    document.getElementById("layoutMain").classList.remove("hidden");
+    document.getElementById("tvHeaderUser").textContent = currentNama;
+    document.getElementById("tvHeaderRole").textContent = currentRole;
+    document.getElementById("btnCopyClientLink").classList.toggle("hidden", currentRole === "MANDOR");
+    buildRbacMenuGrid();
+    loadDashboardData();
+  }
+
+  function copyClientPortalLink() {
+    if (!selectedProyekId) {
+      showToast("Pilih proyek terlebih dahulu.", "error");
+      return;
+    }
+    const base = window.location.origin + window.location.pathname;
+    const link = `${base}?view=client&kode=${encodeURIComponent(selectedProyekId)}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(link).then(() => {
+        showToast("Link Portal Klien disalin: " + link, "success");
+      }).catch(() => prompt("Salin Link Portal Klien:", link));
+    } else {
+      prompt("Salin Link Portal Klien:", link);
+    }
+  }
+
+  /* ==================== LOAD & RENDER DASHBOARD ==================== */
+  async function loadDashboardData() {
+    showLoading("Memuat data proyek & analitik...");
+    try {
+      const res = await apiPost({
+        action: "getDashboard",
+        actor_username: currentUsername,
+        id_proyek: selectedProyekId
+      });
+      dashboardData = res;
+      renderDashboard(res);
+      if (currentMenuKey !== "DASHBOARD") {
+        openWorkspaceMenu(currentMenuKey);
+      }
+      hideLoading();
+    } catch (err) {
+      hideLoading();
+      showToast(err.message, "error");
+    }
+  }
+
+  function onProjectChanged() {
+    const sel = document.getElementById("spinnerProyek");
+    if (sel.value && sel.value !== selectedProyekId) {
+      selectedProyekId = sel.value;
+      loadDashboardData();
+    }
+  }
+
+  function renderDashboard(res) {
+    const settings = res.settings || {};
+    document.getElementById("tvHeaderCompany").textContent = settings.NAMA_PERUSAHAAN || "SIM RAB & Opname Proyek";
+
+    const projects = res.projects || [];
+    const activeProject = res.active_project || null;
+    selectedProyekId = activeProject ? String(activeProject.id_proyek) : "";
+
+    const spinner = document.getElementById("spinnerProyek");
+    spinner.innerHTML = "";
+    if (projects.length === 0) {
+      spinner.innerHTML = '<option value="">Belum ada proyek</option>';
+    } else {
+      projects.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id_proyek;
+        opt.textContent = `${p.nama_proyek} (${p.klien})`;
+        if (String(p.id_proyek) === selectedProyekId) opt.selected = true;
+        spinner.appendChild(opt);
+      });
+    }
+
+    const rabStatus = activeProject ? String(activeProject.status_rab || "DRAFT").toUpperCase() : "DRAFT";
+    const badge = document.getElementById("tvStatusRabBadge");
+    badge.textContent = "RAB: " + rabStatus;
+    badge.className = "rab-badge" + (rabStatus === "LOCKED" ? " locked" : "");
+
+    const sum = res.summary || {};
+    const alertStatus = String(sum.status_alert || "HIJAU").toUpperCase();
+    const progFisik = Number(sum.progres_fisik_persen || 0);
+    const serapan = Number(sum.serapan_biaya_persen || 0);
+    const variance = Number(sum.variance_anggaran || 0);
+
+    const banner = document.getElementById("cardAlertBanner");
+    banner.className = "alert-banner alert-" + alertStatus;
+    if (alertStatus === "MERAH") {
+      banner.textContent = `OVERBUDGET! Realisasi biaya melebihi pagu RAB (${formatRp(variance)}).`;
+    } else if (alertStatus === "KUNING") {
+      banner.textContent = `WASPADA! Serapan biaya (${serapan}%) melampaui progres fisik (${progFisik}%).`;
+    } else {
+      banner.textContent = "AMAN: Realisasi biaya terkendali terhadap progres fisik.";
+    }
+
+    if (currentRole === "MANDOR") {
+      document.getElementById("tvKpiKontrak").textContent = "Akses Mandor";
+      document.getElementById("tvKpiRealisasi").textContent = `${sum.pending_material_terima || 0} Kiriman`;
+      document.getElementById("tvKpiVariance").textContent = `${sum.pending_revisi_opname || 0} Revisi`;
+      document.getElementById("tvKpiVariance").style.color = "#D97706";
+      document.getElementById("tvKpiProgres").textContent = `${progFisik}%`;
+    } else {
+      document.getElementById("tvKpiKontrak").textContent = formatRp(sum.nilai_kontrak_efektif || 0);
+      document.getElementById("tvKpiRealisasi").textContent = formatRp(sum.total_realisasi || 0);
+      const vEl = document.getElementById("tvKpiVariance");
+      vEl.textContent = formatRp(variance);
+      vEl.style.color = variance < 0 ? "#DC2626" : "#16A34A";
+      document.getElementById("tvKpiProgres").textContent = `${progFisik}%`;
+    }
+
+    document.getElementById("tvLabelProgresFisik").textContent = `Progres Fisik Lapangan (Approved): ${progFisik}%`;
+    document.getElementById("pbProgresFisik").style.width = `${Math.max(0, Math.min(100, progFisik))}%`;
+    document.getElementById("tvLabelSerapanBiaya").textContent = `Serapan Biaya terhadap RAB: ${serapan}%`;
+    document.getElementById("pbSerapanBiaya").style.width = `${Math.max(0, Math.min(100, serapan))}%`;
+
+    document.getElementById("tvPendingSummary").textContent =
+      `Antrean: ${sum.pending_opname || 0} Opname | ${sum.pending_material_terima || 0} Material Tiba | ` +
+      `${sum.pending_upah_verif || 0} Upah | ${sum.pending_termin || 0} Termin | ${sum.pending_addendum || 0} Addendum`;
+
+    // Chart RAB vs Realisasi per Kategori (Owner & Admin)
+    const rabItems = res.rab_items || [];
+    const chartCard = document.getElementById("cardCategoryChart");
+    const chartBox = document.getElementById("containerCategoryChart");
+    if (currentRole !== "MANDOR" && rabItems.length > 0) {
+      chartCard.classList.remove("hidden");
+      const catMap = {};
+      let maxVal = 1;
+      rabItems.forEach(it => {
+        const k = it.kategori || "Umum";
+        if (!catMap[k]) catMap[k] = { rab: 0, real: 0 };
+        catMap[k].rab += Number(it.total_item || 0);
+        catMap[k].real += Number(it.realisasi_total || 0);
+        maxVal = Math.max(maxVal, catMap[k].rab, catMap[k].real);
+      });
+      chartBox.innerHTML = Object.keys(catMap).map(k => {
+        const c = catMap[k];
+        const wRab = Math.min(100, (c.rab / maxVal) * 100);
+        const wReal = Math.min(100, (c.real / maxVal) * 100);
+        const over = c.real > c.rab;
+        return `
+          <div class="chart-row">
+            <div class="chart-row-head">
+              <span>${esc(k)}</span>
+              <span style="color:${over ? '#DC2626' : '#334155'}">RAB: ${formatRp(c.rab)} | Real: ${formatRp(c.real)}</span>
+            </div>
+            <div class="chart-bars">
+              <div class="chart-bar-bg"><div class="chart-bar-rab" style="width:${wRab}%"></div></div>
+              <div class="chart-bar-bg"><div class="chart-bar-real ${over ? 'over' : ''}" style="width:${wReal}%"></div></div>
+            </div>
+          </div>`;
+      }).join("");
+    } else {
+      chartCard.classList.add("hidden");
+    }
+
+    // Preview Variance Item RAB
+    const prevBox = document.getElementById("containerOverbudgetPreview");
+    prevBox.innerHTML = "";
+    if (rabItems.length === 0) {
+      prevBox.innerHTML = '<div class="empty-state">Belum ada item RAB pada proyek ini.</div>';
+    } else {
+      rabItems.forEach(item => {
+        const status = item.status_alert || "HIJAU";
+        const body = currentRole === "MANDOR"
+          ? `Vol: ${item.volume} ${item.satuan} | Progres Approved: ${item.progres_terakhir}%`
+          : `RAB: ${formatRp(item.total_item)} | Real: ${formatRp(item.realisasi_total)}\nVariance: ${formatRp(item.variance_total)} | Progres: ${item.progres_terakhir}% | Serapan: ${item.serapan_persen}%`;
+        prevBox.appendChild(makeInfoCard(`[${item.kategori}] ${item.uraian}`, body, status, alertColor(status)));
+      });
+    }
+  }
+
+  function buildRbacMenuGrid() {
+    const grid = document.getElementById("gridMenuContainer");
+    grid.innerHTML = "";
+    const menus = [
+      ["RAB", "Master Proyek & RAB", "Material vs Upah & Lock"],
+      ["MATERIAL", "Belanja Material", currentRole === "MANDOR" ? "Konfirmasi Barang Tiba" : "Nota & Penerimaan"],
+      ["UPAH", "Upah & Kasbon", "Rekap Tukang Harian"],
+      ["OPNAME", "Opname GPS", "Foto Live Before-After"]
+    ];
+    if (currentRole === "OWNER" || currentRole === "ADMIN") {
+      menus.push(["TERMIN", "Progress Claim", "Termin & Cetak PDF BAO"]);
+      menus.push(["ADDENDUM", "Addendum Proyek", "Kerja Tambah / Kurang"]);
+      menus.push(["KAS", "Kas & Laba-Rugi", "Arus Kas & Ekspor PDF"]);
+      menus.push(["USERS", "User & Pengaturan", currentRole === "OWNER" ? "Kelola User & Perusahaan" : "Profil Saya"]);
+    } else {
+      menus.push(["ADDENDUM", "Daftar Addendum", "Item Tambahan Proyek"]);
+      menus.push(["USERS", "Profil Akun", "Ubah Profil / Password"]);
+    }
+
+    const colors = ["#1E3A8A", "#0F766E", "#B45309", "#7C3AED", "#BE123C", "#0369A1", "#15803D", "#334155"];
+    menus.forEach(([key, title, sub], idx) => {
+      const card = document.createElement("div");
+      card.className = "menu-card";
+      card.onclick = () => openWorkspaceMenu(key);
+      card.innerHTML = `
+        <div class="menu-strip" style="background:${colors[idx % colors.length]}"></div>
+        <div class="menu-title">${esc(title)}</div>
+        <div class="menu-sub">${esc(sub)}</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function showDashboardScreen() {
+    currentMenuKey = "DASHBOARD";
+    document.getElementById("layoutWorkspace").classList.add("hidden");
+    document.getElementById("scrollDashboard").classList.remove("hidden");
+  }
+
+  /* ==================== ROUTER WORKSPACE 8 MENU ==================== */
+  function openWorkspaceMenu(key) {
+    currentMenuKey = key;
+    document.getElementById("scrollDashboard").classList.add("hidden");
+    document.getElementById("layoutWorkspace").classList.remove("hidden");
+    document.getElementById("containerWorkspaceItems").innerHTML = "";
+
+    const btnAct = document.getElementById("btnWorkspaceAction");
+    const btnSec = document.getElementById("btnWorkspaceSecondary");
+    btnAct.classList.remove("hidden");
+    btnAct.disabled = false;
+    btnSec.classList.add("hidden");
+    btnSec.disabled = false;
+
+    switch (key) {
+      case "RAB": renderMenuRab(); break;
+      case "MATERIAL": renderMenuMaterial(); break;
+      case "UPAH": renderMenuUpah(); break;
+      case "OPNAME": renderMenuOpname(); break;
+      case "TERMIN": renderMenuTermin(); break;
+      case "ADDENDUM": renderMenuAddendum(); break;
+      case "KAS": renderMenuKasLabaRugi(); break;
+      case "USERS": renderMenuUsersAndSettings(); break;
+    }
+  }
+
+  /* ---------- 1. MASTER PROYEK & RAB ---------- */
+  function renderMenuRab() {
+    if (!dashboardData) return;
+    const activePrj = dashboardData.active_project;
+    const rabStatus = activePrj ? String(activePrj.status_rab || "DRAFT").toUpperCase() : "DRAFT";
+    const items = dashboardData.rab_items || [];
+    const sum = dashboardData.summary || {};
+
+    document.getElementById("tvWorkspaceTitle").textContent = "Master Proyek & RAB";
+    document.getElementById("tvWorkspaceSummary").textContent = currentRole === "MANDOR"
+      ? `Total ${items.length} Item Pekerjaan | Status RAB: ${rabStatus}`
+      : `Total RAB: ${formatRp(sum.total_rab || 0)} (Mat: ${formatRp(sum.total_rab_material || 0)} | Upah: ${formatRp(sum.total_rab_upah || 0)})`;
+
+    const btnAct = document.getElementById("btnWorkspaceAction");
+    const btnSec = document.getElementById("btnWorkspaceSecondary");
+    const box = document.getElementById("containerWorkspaceItems");
+
+    if (currentRole === "OWNER" || currentRole === "ADMIN") {
+      btnAct.textContent = "+ Item RAB";
+      btnAct.disabled = (rabStatus === "LOCKED");
+      btnAct.onclick = () => showDialogRabItem(null);
+
+      btnSec.classList.remove("hidden");
+      if (currentRole === "OWNER") {
+        btnSec.textContent = rabStatus === "LOCKED" ? "Unlock RAB" : "Lock RAB";
+        btnSec.onclick = () => toggleLockRab();
+      } else {
+        btnSec.textContent = "+ Proyek";
+        btnSec.onclick = () => showDialogProyek();
+      }
+    } else {
+      btnAct.classList.add("hidden");
+    }
+
+    if (currentRole === "OWNER") {
+      const btnAddPrj = document.createElement("button");
+      btnAddPrj.className = "btn btn-teal btn-block";
+      btnAddPrj.style.marginBottom = "12px";
+      btnAddPrj.textContent = "+ Buat Proyek Baru";
+      btnAddPrj.onclick = () => showDialogProyek();
+      box.appendChild(btnAddPrj);
+    }
+
+    if (items.length === 0) {
+      box.innerHTML += '<div class="empty-state">Belum ada item RAB pada proyek ini.</div>';
+      return;
+    }
+
+    items.forEach(item => {
+      const body = currentRole === "MANDOR"
+        ? `Volume Target: ${item.volume} ${item.satuan}\nBobot: ${item.bobot_persen}% | Progres Approved: ${item.progres_terakhir}%`
+        : `Volume: ${item.volume} ${item.satuan} | Bobot: ${item.bobot_persen}%\nMaterial: ${formatRp(item.subtotal_material)} | Upah: ${formatRp(item.subtotal_upah)}\nTotal RAB: ${formatRp(item.total_item)} | Realisasi: ${formatRp(item.realisasi_total)}\nVariance: ${formatRp(item.variance_total)}`;
+      const actions = [];
+      if ((currentRole === "OWNER" || currentRole === "ADMIN") && rabStatus !== "LOCKED") {
+        actions.push({ label: "Edit", cls: "btn-primary", onClick: () => showDialogRabItem(item) });
+        actions.push({ label: "Hapus", cls: "btn-danger", onClick: () => deleteRabItem(item.id_item) });
+      }
+      box.appendChild(makeInfoCard(`[${item.kategori}] ${item.uraian}`, body, item.status_alert || "HIJAU", alertColor(item.status_alert), actions));
+    });
+  }
+
+  /* ---------- 2. BELANJA MATERIAL & NOTA ---------- */
+  function renderMenuMaterial() {
+    if (!dashboardData) return;
+    const list = dashboardData.belanja_list || [];
+    const sum = dashboardData.summary || {};
+
+    document.getElementById("tvWorkspaceTitle").textContent = "Belanja Material & Nota";
+    document.getElementById("tvWorkspaceSummary").textContent = currentRole === "MANDOR"
+      ? "Daftar kiriman material yang perlu dikonfirmasi tiba di lokasi"
+      : `Total Realisasi Material: ${formatRp(sum.total_realisasi_material || 0)} (${list.length} transaksi)`;
+
+    const btnAct = document.getElementById("btnWorkspaceAction");
+    if (currentRole === "OWNER" || currentRole === "ADMIN") {
+      btnAct.textContent = "+ Belanja";
+      btnAct.onclick = () => showDialogBelanjaMaterial();
+    } else {
+      btnAct.classList.add("hidden");
+    }
+
+    const box = document.getElementById("containerWorkspaceItems");
+    if (list.length === 0) {
+      box.innerHTML = '<div class="empty-state">Belum ada catatan belanja material.</div>';
+      return;
+    }
+
+    list.forEach(b => {
+      const statusTerima = String(b.status_terima || "MENUNGGU_KONFIRMASI").toUpperCase();
+      let lines = [
+        `Pos RAB: ${b.nama_item || "Umum"}`,
+        `Tanggal: ${b.tanggal} | Supplier: ${b.supplier}`,
+        `Keterangan: ${b.keterangan}`
+      ];
+      if (currentRole !== "MANDOR") lines.push(`Nominal: ${formatRp(b.nominal)}`);
+      if (statusTerima === "DITERIMA") lines.push(`Diterima oleh: ${b.dikonfirmasi_oleh} (${b.dikonfirmasi_pada})`);
+
+      const actions = [];
+      if (statusTerima !== "DITERIMA") {
+        actions.push({
+          label: "Konfirmasi Tiba + Foto",
+          cls: "btn-teal",
+          onClick: () => openLiveCamera("MATERIAL_TIBA", b.supplier || "Material", (res) => {
+            submitKonfirmasiMaterial(b.id_belanja, res.base64);
+          })
+        });
+      }
+      if (b.foto_nota_url) {
+        actions.push({ label: "Lihat Nota", cls: "btn-primary", onClick: () => showPhotoPreviewDialog("Foto Nota Material", b.foto_nota_url, null) });
+      }
+      if (b.foto_terima_url) {
+        actions.push({ label: "Foto Tiba", cls: "btn-outline", onClick: () => showPhotoPreviewDialog("Foto Material Tiba", b.foto_terima_url, null) });
+      }
+
+      box.appendChild(makeInfoCard(
+        `${b.id_belanja} - ${b.supplier}`,
+        lines.join("\n"),
+        statusTerima === "DITERIMA" ? "DITERIMA" : "PENDING",
+        statusTerima === "DITERIMA" ? "#16A34A" : "#D97706",
+        actions
+      ));
+    });
+  }
+
+  /* ---------- 3. UPAH TUKANG & KASBON ---------- */
+  function renderMenuUpah() {
+    if (!dashboardData) return;
+    const list = dashboardData.upah_list || [];
+    const sum = dashboardData.summary || {};
+
+    document.getElementById("tvWorkspaceTitle").textContent = "Upah Tukang & Kasbon";
+    document.getElementById("tvWorkspaceSummary").textContent = `Total Upah & Kasbon: ${formatRp(sum.total_realisasi_upah || 0)} (${list.length} entri)`;
+
+    const btnAct = document.getElementById("btnWorkspaceAction");
+    btnAct.textContent = "+ Input Upah";
+    btnAct.onclick = () => showDialogUpahTukang();
+
+    const box = document.getElementById("containerWorkspaceItems");
+    if (list.length === 0) {
+      box.innerHTML = '<div class="empty-state">Belum ada data upah tukang atau kasbon.</div>';
+      return;
+    }
+
+    list.forEach(u => {
+      const status = String(u.status_verifikasi || "PENDING").toUpperCase();
+      const body = `Pos RAB: ${u.nama_item || "Umum"}\nTanggal: ${u.tanggal} | Jenis: ${u.jenis} (${u.jumlah_hari} hr)\nNominal: ${formatRp(u.nominal)}\nCatatan: ${u.keterangan}`;
+      const actions = [];
+      if ((currentRole === "OWNER" || currentRole === "ADMIN") && status !== "TERVERIFIKASI") {
+        actions.push({ label: "Verifikasi", cls: "btn-green", onClick: () => verifyUpah(u.id_upah) });
+      }
+      box.appendChild(makeInfoCard(
+        `${u.nama_tukang} (${u.jenis})`,
+        body,
+        status,
+        status === "TERVERIFIKASI" ? "#16A34A" : "#D97706",
+        actions
+      ));
+    });
+  }
+
+  /* ---------- 4. OPNAME LAPANGAN (GPS + BEFORE/AFTER) ---------- */
+  function renderMenuOpname() {
+    if (!dashboardData) return;
+    const list = dashboardData.opname_list || [];
+
+    document.getElementById("tvWorkspaceTitle").textContent = "Opname Lapangan (Foto GPS)";
+    document.getElementById("tvWorkspaceSummary").textContent = `Total ${list.length} laporan opname | Wajib Live Camera Sebelum & Sesudah`;
+
+    const btnAct = document.getElementById("btnWorkspaceAction");
+    btnAct.textContent = "+ Opname Live";
+    btnAct.onclick = () => showDialogOpnameLapangan();
+
+    const box = document.getElementById("containerWorkspaceItems");
+    if (list.length === 0) {
+      box.innerHTML = '<div class="empty-state">Belum ada laporan opname lapangan.</div>';
+      return;
+    }
+
+    list.forEach(o => {
+      const status = String(o.status_approval || "PENDING").toUpperCase();
+      let body = `Item RAB: ${o.nama_item || "Umum"}\nProgres Diajukan: ${o.progres_persen}% (Vol: ${o.volume_aktual})\nWaktu: ${o.tanggal} | Mandor: ${o.created_by}\nGPS: ${o.lat}, ${o.lng} (Jarak: ${o.jarak_meter} m)\nLokasi: ${o.alamat_gps}\nCatatan: ${o.catatan}`;
+      if (o.catatan_reviewer) body += `\nReview (${o.reviewed_by}): ${o.catatan_reviewer}`;
+
+      const actions = [
+        {
+          label: "Foto Before-After",
+          cls: "btn-primary",
+          onClick: () => showPhotoPreviewDialog(`Opname ${o.id_opname}`, o.foto_sebelum_url, o.foto_sesudah_url, o.lat, o.lng)
+        }
+      ];
+      if ((currentRole === "OWNER" || currentRole === "ADMIN") && status === "PENDING") {
+        actions.push({ label: "Approve", cls: "btn-green", onClick: () => reviewOpname(o.id_opname, "APPROVED", "Disetujui sesuai foto GPS") });
+        actions.push({ label: "Revisi", cls: "btn-danger", onClick: () => showDialogRevisiOpname(o.id_opname) });
+      }
+      const badgeHex = status === "APPROVED" ? "#16A34A" : (status === "REVISI" ? "#DC2626" : "#D97706");
+      box.appendChild(makeInfoCard(`${o.id_opname} • ${o.progres_persen}%`, body, status, badgeHex, actions));
+    });
+  }
+
+  /* ---------- 5. PROGRESS CLAIM (TERMIN) & BAO ---------- */
+  function renderMenuTermin() {
+    if (!dashboardData) return;
+    const list = dashboardData.termin_list || [];
+    const sum = dashboardData.summary || {};
+
+    document.getElementById("tvWorkspaceTitle").textContent = "Progress Claim (Termin)";
+    document.getElementById("tvWorkspaceSummary").textContent = `Progres Approved Saat Ini: ${sum.progres_fisik_persen || 0}% | Termin Lunas: ${formatRp(sum.total_termin_lunas || 0)}`;
+
+    const btnAct = document.getElementById("btnWorkspaceAction");
+    btnAct.textContent = "+ Klaim Termin";
+    btnAct.onclick = () => showDialogTermin();
+
+    const btnSec = document.getElementById("btnWorkspaceSecondary");
+    btnSec.classList.remove("hidden");
+    btnSec.textContent = "PDF BAO";
+    btnSec.onclick = () => cetakPdfBao();
+
+    const box = document.getElementById("containerWorkspaceItems");
+    if (list.length === 0) {
+      box.innerHTML = '<div class="empty-state">Belum ada pengajuan progress claim termin.</div>';
+      return;
+    }
+
+    list.forEach(t => {
+      const appStatus = String(t.status_approval || "PENDING").toUpperCase();
+      const bayarStatus = String(t.status_bayar || "DRAFT").toUpperCase();
+      let body = `Syarat Progres: ${t.syarat_progres}% | Progres Klaim: ${t.progres_saat_klaim}%\nTagihan (${t.persentase_tagihan}%): ${formatRp(t.nominal_tagihan)}\nApproval Owner: ${appStatus} | Status Bayar: ${bayarStatus}\nDiajukan: ${t.tanggal_pengajuan}`;
+      if (t.tanggal_lunas) body += ` | Lunas: ${t.tanggal_lunas}`;
+
+      const actions = [];
+      if (currentRole === "OWNER" && appStatus === "PENDING") {
+        actions.push({ label: "Approve", cls: "btn-green", onClick: () => approveTermin(t.id_termin, "APPROVED") });
+        actions.push({ label: "Tolak", cls: "btn-danger", onClick: () => approveTermin(t.id_termin, "DITOLAK") });
+      }
+      if (appStatus === "APPROVED" && bayarStatus !== "LUNAS") {
+        if (bayarStatus === "DRAFT") {
+          actions.push({ label: "Tandai Terkirim", cls: "btn-amber", onClick: () => updateBayarTermin(t.id_termin, "TERKIRIM") });
+        }
+        actions.push({ label: "Tandai Lunas", cls: "btn-green", onClick: () => updateBayarTermin(t.id_termin, "LUNAS") });
+      }
+      actions.push({ label: "PDF Invoice", cls: "btn-primary", onClick: () => cetakPdfInvoiceTermin(t) });
+
+      const badgeHex = bayarStatus === "LUNAS" ? "#16A34A" : (appStatus === "APPROVED" ? "#1E3A8A" : "#D97706");
+      box.appendChild(makeInfoCard(`${t.nama_termin} (${t.id_termin})`, body, bayarStatus, badgeHex, actions));
+    });
+  }
+
+  /* ---------- 6. ADDENDUM ---------- */
+  function renderMenuAddendum() {
+    if (!dashboardData) return;
+    const list = dashboardData.addendum_list || [];
+
+    document.getElementById("tvWorkspaceTitle").textContent = "Addendum (Tambah / Kurang)";
+    document.getElementById("tvWorkspaceSummary").textContent = `Total ${list.length} pengajuan addendum. Addendum Approved otomatis masuk ke RAB.`;
+
+    const btnAct = document.getElementById("btnWorkspaceAction");
+    if (currentRole === "OWNER" || currentRole === "ADMIN") {
+      btnAct.textContent = "+ Addendum";
+      btnAct.onclick = () => showDialogAddendum();
+    } else {
+      btnAct.classList.add("hidden");
+    }
+
+    const box = document.getElementById("containerWorkspaceItems");
+    if (list.length === 0) {
+      box.innerHTML = '<div class="empty-state">Belum ada data addendum.</div>';
+      return;
+    }
+
+    list.forEach(a => {
+      const status = String(a.status_approval || "PENDING").toUpperCase();
+      let body = `Kategori: ${a.kategori} | Tipe: ${a.tipe}\nVolume: ${a.volume} ${a.satuan}\n`;
+      if (currentRole !== "MANDOR") body += `Nilai Addendum: ${formatRp(a.total_nilai)}\n`;
+      body += `Alasan: ${a.alasan}`;
+
+      const actions = [];
+      if (currentRole === "OWNER" && status === "PENDING") {
+        actions.push({ label: "Approve", cls: "btn-green", onClick: () => reviewAddendum(a.id_addendum, "APPROVED") });
+        actions.push({ label: "Tolak", cls: "btn-danger", onClick: () => reviewAddendum(a.id_addendum, "DITOLAK") });
+      }
+      const badgeHex = status === "APPROVED" ? "#16A34A" : (status === "DITOLAK" ? "#DC2626" : "#D97706");
+      box.appendChild(makeInfoCard(`[${a.tipe}] ${a.uraian}`, body, status, badgeHex, actions));
+    });
+  }
+
+  /* ---------- 7. BUKU KAS & LABA-RUGI ---------- */
+  function renderMenuKasLabaRugi() {
+    if (!dashboardData) return;
+    const sum = dashboardData.summary || {};
+
+    document.getElementById("tvWorkspaceTitle").textContent = "Buku Kas & Laba-Rugi";
+    document.getElementById("tvWorkspaceSummary").textContent = "Ringkasan Arus Kas & Estimasi Laba Proyek Aktif";
+
+    const btnAct = document.getElementById("btnWorkspaceAction");
+    btnAct.textContent = "Ekspor PDF";
+    btnAct.onclick = () => cetakPdfLabaRugi();
+
+    const box = document.getElementById("containerWorkspaceItems");
+    const kasBody =
+      `Nilai Kontrak Awal: ${formatRp(sum.nilai_kontrak || 0)}\n` +
+      `Addendum Disetujui: ${formatRp(sum.addendum_approved || 0)}\n` +
+      `Nilai Kontrak Efektif: ${formatRp(sum.nilai_kontrak_efektif || 0)}\n` +
+      `-----------------------------------\n` +
+      `Kas Masuk (Termin Lunas): ${formatRp(sum.total_termin_lunas || 0)}\n` +
+      `Keluar Belanja Material: ${formatRp(sum.total_realisasi_material || 0)}\n` +
+      `Keluar Upah & Kasbon: ${formatRp(sum.total_realisasi_upah || 0)}\n` +
+      `Total Pengeluaran: ${formatRp(sum.total_realisasi || 0)}\n` +
+      `-----------------------------------\n` +
+      `Saldo Kas Berjalan: ${formatRp(sum.saldo_kas_proyek || 0)}\n` +
+      `Proyeksi Laba Bersih: ${formatRp(sum.estimasi_laba || 0)}`;
+
+    box.appendChild(makeInfoCard("Ringkasan Keuangan Proyek", kasBody, sum.status_alert || "HIJAU", alertColor(sum.status_alert)));
+
+    const varBody =
+      `Anggaran Material RAB: ${formatRp(sum.total_rab_material || 0)}\n` +
+      `Realisasi Material: ${formatRp(sum.total_realisasi_material || 0)}\n` +
+      `Selisih Material: ${formatRp((sum.total_rab_material || 0) - (sum.total_realisasi_material || 0))}\n\n` +
+      `Anggaran Upah RAB: ${formatRp(sum.total_rab_upah || 0)}\n` +
+      `Realisasi Upah: ${formatRp(sum.total_realisasi_upah || 0)}\n` +
+      `Selisih Upah: ${formatRp((sum.total_rab_upah || 0) - (sum.total_realisasi_upah || 0))}`;
+
+    box.appendChild(makeInfoCard("Rekap Selisih Estimasi vs Realisasi (Variance)", varBody, "AUDIT", "#1E3A8A"));
+  }
+
+  /* ---------- 8. MANAJEMEN PENGGUNA & PENGATURAN ---------- */
+  function renderMenuUsersAndSettings() {
+    if (!dashboardData) return;
+    const users = dashboardData.users || [];
+
+    document.getElementById("tvWorkspaceTitle").textContent = currentRole === "OWNER" ? "Pengguna & Pengaturan" : "Profil Akun";
+    document.getElementById("tvWorkspaceSummary").textContent = `Kelola akun sistem (${users.length} data) dan konfigurasi dinamis`;
+
+    const btnAct = document.getElementById("btnWorkspaceAction");
+    const btnSec = document.getElementById("btnWorkspaceSecondary");
+    if (currentRole === "OWNER") {
+      btnAct.textContent = "+ Tambah User";
+      btnAct.onclick = () => showDialogUser(null);
+      btnSec.classList.remove("hidden");
+      btnSec.textContent = "Pengaturan";
+      btnSec.onclick = () => showDialogPengaturan();
+    } else {
+      btnAct.classList.add("hidden");
+    }
+
+    const box = document.getElementById("containerWorkspaceItems");
+    users.forEach(u => {
+      const body = `Username: ${u.username} | Email: ${u.email}\nRole: ${u.role} | Akses Proyek: ${u.proyek_akses}`;
+      box.appendChild(makeInfoCard(
+        u.nama_lengkap,
+        body,
+        u.status || "AKTIF",
+        u.status === "AKTIF" ? "#16A34A" : "#DC2626",
+        [{ label: "Edit", cls: "btn-primary", onClick: () => showDialogUser(u) }]
+      ));
+    });
+  }
+
+  /* ==================== DIALOG MODALS CRUD (100% PARITAS FIELD ANDROID) ==================== */
+  function showDialogProyek() {
+    const html = `
+      <div class="form-group"><label>Nama Proyek</label><input id="fPrjNama" class="form-control" placeholder="contoh: Renovasi Ruko"></div>
+      <div class="form-group"><label>Nama Klien</label><input id="fPrjKlien" class="form-control"></div>
+      <div class="form-group"><label>Alamat Lokasi Proyek</label><input id="fPrjAlamat" class="form-control"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="form-group"><label>Latitude GPS</label><input id="fPrjLat" type="number" step="any" class="form-control" placeholder="-6.3732"></div>
+        <div class="form-group"><label>Longitude GPS</label><input id="fPrjLng" type="number" step="any" class="form-control" placeholder="106.9218"></div>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:10px;" onclick="fillProjectGpsFromDevice()">Ambil Koordinat GPS Saat Ini</button>
+      <div class="form-group"><label>Radius Toleransi GPS (meter)</label><input id="fPrjRadius" type="number" class="form-control" value="150"></div>
+      <div class="form-group"><label>Nilai Kontrak (Rp)</label><input id="fPrjKontrak" type="number" class="form-control"></div>
+      <div class="form-group"><label>Skema Termin</label><input id="fPrjSkema" class="form-control" value="DP 30%, Termin 1 (50%), Termin 2 (85%), Retensi (100%)"></div>
+      <div class="form-group"><label>Username Mandor Penanggung Jawab</label><input id="fPrjMandor" class="form-control" value="mandor"></div>
+    `;
+    openModal("Buat Proyek Baru", html, [
+      { label: "Batal", cls: "btn-outline", onClick: closeModal },
+      {
+        label: "Simpan", cls: "btn-primary", onClick: async () => {
+          showLoading("Menyimpan proyek...");
+          try {
+            const res = await apiPost({
+              action: "saveProyek",
+              actor_username: currentUsername,
+              nama_proyek: val("fPrjNama"),
+              klien: val("fPrjKlien"),
+              alamat: val("fPrjAlamat"),
+              lat: numVal("fPrjLat"),
+              lng: numVal("fPrjLng"),
+              radius_meter: numVal("fPrjRadius") || 150,
+              nilai_kontrak: numVal("fPrjKontrak"),
+              skema_termin: val("fPrjSkema"),
+              mandor_username: val("fPrjMandor")
+            });
+            selectedProyekId = res.id_proyek || selectedProyekId;
+            closeModal();
+            showToast(res.message, "success");
+            loadDashboardData();
+          } catch (err) {
+            hideLoading();
+            showToast(err.message, "error");
+          }
+        }
+      }
+    ]);
+  }
+
+  function fillProjectGpsFromDevice() {
+    if (!navigator.geolocation) {
+      showToast("Browser tidak mendukung GPS.", "error");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(pos => {
+      document.getElementById("fPrjLat").value = pos.coords.latitude.toFixed(6);
+      document.getElementById("fPrjLng").value = pos.coords.longitude.toFixed(6);
+      showToast("Koordinat GPS berhasil diambil!", "success");
+    }, () => showToast("Gagal mengakses GPS perangkat.", "error"), { enableHighAccuracy: true });
+  }
+
+  function showDialogRabItem(existing) {
+    const kats = ["Persiapan", "Struktur", "Dinding", "Atap", "MEP", "Finishing", "Lain-lain"];
+    const html = `
+      <div class="form-group"><label>Kategori Pekerjaan</label>
+        <select id="fRabKat" class="form-control">${kats.map(k => `<option value="${k}" ${existing && existing.kategori === k ? 'selected' : ''}>${k}</option>`).join("")}</select>
+      </div>
+      <div class="form-group"><label>Uraian Pekerjaan</label><input id="fRabUraian" class="form-control" value="${escAttr(existing?.uraian)}"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="form-group"><label>Volume</label><input id="fRabVol" type="number" step="any" class="form-control" value="${escAttr(existing?.volume)}"></div>
+        <div class="form-group"><label>Satuan (m2 / m3 / ls)</label><input id="fRabSat" class="form-control" value="${escAttr(existing?.satuan)}"></div>
+      </div>
+      <div class="form-group"><label>Harga Satuan Material (Rp)</label><input id="fRabHMat" type="number" class="form-control" value="${escAttr(existing?.harga_material)}"></div>
+      <div class="form-group"><label>Harga Satuan Upah (Rp)</label><input id="fRabHUpah" type="number" class="form-control" value="${escAttr(existing?.harga_upah)}"></div>
+    `;
+    openModal(existing ? "Edit Item RAB" : "Tambah Item RAB", html, [
+      { label: "Batal", cls: "btn-outline", onClick: closeModal },
+      {
+        label: "Simpan", cls: "btn-primary", onClick: async () => {
+          showLoading("Menyimpan item RAB...");
+          try {
+            const payload = {
+              action: "saveRabItem",
+              actor_username: currentUsername,
+              id_proyek: selectedProyekId,
+              kategori: val("fRabKat"),
+              uraian: val("fRabUraian"),
+              volume: numVal("fRabVol"),
+              satuan: val("fRabSat"),
+              harga_material: numVal("fRabHMat"),
+              harga_upah: numVal("fRabHUpah")
+            };
+            if (existing) payload.id_item = existing.id_item;
+            const res = await apiPost(payload);
+            closeModal();
+            showToast(res.message, "success");
+            loadDashboardData();
+          } catch (err) {
+            hideLoading();
+            showToast(err.message, "error");
+          }
+        }
+      }
+    ]);
+  }
+
+  async function toggleLockRab() {
+    showLoading("Mengubah status lock RAB...");
+    try {
+      const res = await apiPost({ action: "toggleLockRab", actor_username: currentUsername, id_proyek: selectedProyekId });
+      showToast(res.message, "success");
+      loadDashboardData();
+    } catch (err) {
+      hideLoading();
+      showToast(err.message, "error");
+    }
+  }
+
+  async function deleteRabItem(idItem) {
+    if (!confirm("Hapus Item RAB ini? Bobot persentase item lainnya akan otomatis dihitung ulang.")) return;
+    showLoading("Menghapus item...");
+    try {
+      const res = await apiPost({ action: "deleteRabItem", actor_username: currentUsername, id_proyek: selectedProyekId, id_item: idItem });
+      showToast(res.message, "success");
+      loadDashboardData();
+    } catch (err) {
+      hideLoading();
+      showToast(err.message, "error");
+    }
+  }
+
+  function showDialogBelanjaMaterial() {
+    const items = dashboardData?.rab_items || [];
+    let notaBase64 = "";
+    const html = `
+      <div class="form-group"><label>Pos Pekerjaan RAB</label>
+        <select id="fMatItem" class="form-control">
+          ${items.map(it => `<option value="${escAttr(it.id_item)}">[${esc(it.kategori)}] ${esc(it.uraian)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-group"><label>Nama Toko / Supplier</label><input id="fMatSup" class="form-control"></div>
+      <div class="form-group"><label>Rincian Material (misal: 50 sak semen)</label><input id="fMatKet" class="form-control"></div>
+      <div class="form-group"><label>Total Harga Nota (Rp)</label><input id="fMatNom" type="number" class="form-control"></div>
+      <div class="form-group">
+        <button type="button" id="btnAmbilNota" class="btn btn-teal btn-sm">Ambil Foto Nota (Kamera)</button>
+        <div id="tvNotaStatus" style="font-size:12px;color:#475569;margin-top:6px;">Foto Nota: Belum diambil (opsional)</div>
+        <img id="imgPreviewNota" class="photo-preview-img hidden" />
+      </div>
+    `;
+    openModal("Catat Belanja Material", html, [
+      { label: "Batal", cls: "btn-outline", onClick: closeModal },
+      {
+        label: "Simpan", cls: "btn-primary", onClick: async () => {
+          showLoading("Menyimpan belanja & unggah nota...");
+          try {
+            const res = await apiPost({
+              action: "saveBelanjaMaterial",
+              actor_username: currentUsername,
+              id_proyek: selectedProyekId,
+              id_item: val("fMatItem"),
+              supplier: val("fMatSup"),
+              keterangan: val("fMatKet"),
+              nominal: numVal("fMatNom"),
+              foto_nota_base64: notaBase64
+            });
+            closeModal();
+            showToast(res.message, "success");
+            loadDashboardData();
+          } catch (err) {
+            hideLoading();
+            showToast(err.message, "error");
+          }
+        }
+      }
+    ]);
+    document.getElementById("btnAmbilNota").onclick = () => {
+      openLiveCamera("NOTA_MATERIAL", val("fMatSup") || "Supplier", (res) => {
+        notaBase64 = res.base64;
+        document.getElementById("tvNotaStatus").textContent = "Foto Nota: Siap diunggah!";
+        document.getElementById("tvNotaStatus").style.color = "#16A34A";
+        const img = document.getElementById("imgPreviewNota");
+        img.src = res.dataUrl;
+        img.classList.remove("hidden");
+      });
+    };
+  }
+
+  async function submitKonfirmasiMaterial(idBelanja, fotoBase64) {
+    showLoading("Mengirim konfirmasi penerimaan material...");
+    try {
+      const res = await apiPost({
+        action: "konfirmasiMaterial",
+        actor_username: currentUsername,
+        id_belanja: idBelanja,
+        foto_terima_base64: fotoBase64
+      });
+      showToast(res.message, "success");
+      loadDashboardData();
+    } catch (err) {
+      hideLoading();
+      showToast(err.message, "error");
+    }
+  }
+
+  function showDialogUpahTukang() {
+    const items = dashboardData?.rab_items || [];
+    const html = `
+      <div class="form-group"><label>Pos Pekerjaan RAB</label>
+        <select id="fUpahItem" class="form-control">
+          ${items.map(it => `<option value="${escAttr(it.id_item)}">[${esc(it.kategori)}] ${esc(it.uraian)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-group"><label>Jenis Pembayaran</label>
+        <select id="fUpahJenis" class="form-control">
+          <option value="HARIAN">HARIAN</option>
+          <option value="BORONGAN">BORONGAN</option>
+          <option value="KASBON">KASBON</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Nama Tukang / Tim</label><input id="fUpahNama" class="form-control"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="form-group"><label>Jumlah Hari Kerja</label><input id="fUpahHari" type="number" step="any" class="form-control" value="1"></div>
+        <div class="form-group"><label>Total Nominal (Rp)</label><input id="fUpahNom" type="number" class="form-control"></div>
+      </div>
+      <div class="form-group"><label>Keterangan</label><input id="fUpahKet" class="form-control"></div>
+    `;
+    openModal("Input Upah Tukang / Kasbon", html, [
+      { label: "Batal", cls: "btn-outline", onClick: closeModal },
+      {
+        label: "Simpan", cls: "btn-primary", onClick: async () => {
+          showLoading("Menyimpan upah...");
+          try {
+            const res = await apiPost({
+              action: "saveUpahTukang",
+              actor_username: currentUsername,
+              id_proyek: selectedProyekId,
+              id_item: val("fUpahItem"),
+              jenis: val("fUpahJenis"),
+              nama_tukang: val("fUpahNama"),
+              jumlah_hari: numVal("fUpahHari") || 1,
+              nominal: numVal("fUpahNom"),
+              keterangan: val("fUpahKet")
+            });
+            closeModal();
+            showToast(res.message, "success");
+            loadDashboardData();
+          } catch (err) {
+            hideLoading();
+            showToast(err.message, "error");
+          }
+        }
+      }
+    ]);
+  }
+
+  async function verifyUpah(idUpah) {
+    showLoading("Memverifikasi upah...");
+    try {
+      const res = await apiPost({ action: "verifikasiUpah", actor_username: currentUsername, id_upah: idUpah });
+      showToast(res.message, "success");
+      loadDashboardData();
+    } catch (err) {
+      hideLoading();
+      showToast(err.message, "error");
+    }
+  }
+
+  function showDialogOpnameLapangan() {
+    const items = dashboardData?.rab_items || [];
+    if (items.length === 0) {
+      showToast("Tambahkan minimal 1 item RAB terlebih dahulu.", "error");
+      return;
+    }
+
+    let b64Before = "", b64After = "";
+    let gpsCap = { lat: 0, lng: 0, dist: 0, addr: "" };
+
+    const html = `
+      <div class="form-group"><label>Pilih Item Pekerjaan RAB</label>
+        <select id="fOpItem" class="form-control">
+          ${items.map(it => `<option value="${escAttr(it.id_item)}">[${esc(it.kategori)}] ${esc(it.uraian)}</option>`).join("")}
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="form-group"><label>Persentase Progres (0-100%)</label><input id="fOpProg" type="number" step="any" class="form-control"></div>
+        <div class="form-group"><label>Volume Fisik Aktual</label><input id="fOpVol" type="number" step="any" class="form-control"></div>
+      </div>
+      <div class="form-group"><label>Catatan Lapangan</label><input id="fOpCat" class="form-control"></div>
+      <div class="form-group">
+        <button type="button" id="btnOpBefore" class="btn btn-primary btn-block btn-sm" style="margin-bottom:6px;">1. Ambil Foto SEBELUM (Live Camera)</button>
+        <img id="imgOpBefore" class="photo-preview-img hidden" />
+        <button type="button" id="btnOpAfter" class="btn btn-teal btn-block btn-sm" style="margin-bottom:6px;">2. Ambil Foto SESUDAH (Live Camera)</button>
+        <img id="imgOpAfter" class="photo-preview-img hidden" />
+        <div id="tvOpGps" style="font-size:12px;color:#B45309;font-weight:600;margin-top:4px;">
+          Wajib ambil 2 foto Live Camera (Sebelum &amp; Sesudah) ber-watermark GPS.
+        </div>
+      </div>
+    `;
+
+    openModal("Input Opname Progres Lapangan", html, [
+      { label: "Batal", cls: "btn-outline", onClick: closeModal },
+      {
+        label: "Kirim Opname", cls: "btn-primary", onClick: async () => {
+          if (!b64Before || !b64After) {
+            showToast("Foto SEBELUM dan SESUDAH wajib diambil!", "error");
+            return;
+          }
+          showLoading("Mengunggah foto GPS & menyimpan opname...");
+          try {
+            const res = await apiPost({
+              action: "saveOpname",
+              actor_username: currentUsername,
+              id_proyek: selectedProyekId,
+              id_item: val("fOpItem"),
+              progres_persen: numVal("fOpProg"),
+              volume_aktual: numVal("fOpVol"),
+              catatan: val("fOpCat"),
+              foto_sebelum_base64: b64Before,
+              foto_sesudah_base64: b64After,
+              lat: gpsCap.lat,
+              lng: gpsCap.lng,
+              jarak_meter: gpsCap.dist,
+              alamat_gps: gpsCap.addr
+            });
+            closeModal();
+            showToast(res.message, "success");
+            loadDashboardData();
+          } catch (err) {
+            hideLoading();
+            showToast(err.message, "error");
+          }
+        }
+      }
+    ]);
+
+    const getSelectedItemText = () => {
+      const sel = document.getElementById("fOpItem");
+      return sel.options[sel.selectedIndex]?.text || "-";
+    };
+
+    document.getElementById("btnOpBefore").onclick = () => {
+      openLiveCamera("SEBELUM", getSelectedItemText(), (res) => {
+        b64Before = res.base64;
+        gpsCap = { lat: res.lat, lng: res.lng, dist: res.dist, addr: res.addr };
+        const img = document.getElementById("imgOpBefore");
+        img.src = res.dataUrl;
+        img.classList.remove("hidden");
+        document.getElementById("tvOpGps").textContent = `GPS: ${res.lat.toFixed(5)}, ${res.lng.toFixed(5)} | Jarak: ${Math.round(res.dist)} m — ${res.addr}`;
+      });
+    };
+
+    document.getElementById("btnOpAfter").onclick = () => {
+      openLiveCamera("SESUDAH", getSelectedItemText(), (res) => {
+        b64After = res.base64;
+        gpsCap = { lat: res.lat, lng: res.lng, dist: res.dist, addr: res.addr };
+        const img = document.getElementById("imgOpAfter");
+        img.src = res.dataUrl;
+        img.classList.remove("hidden");
+        document.getElementById("tvOpGps").textContent = `GPS: ${res.lat.toFixed(5)}, ${res.lng.toFixed(5)} | Jarak: ${Math.round(res.dist)} m — ${res.addr}`;
+      });
+    };
+  }
+
+  function showDialogRevisiOpname(idOpname) {
+    const html = `<div class="form-group"><label>Alasan Revisi untuk Mandor</label><textarea id="fRevNote" class="form-control" rows="3" placeholder="Tuliskan bagian yang harus diperbaiki..."></textarea></div>`;
+    openModal("Minta Revisi Opname", html, [
+      { label: "Batal", cls: "btn-outline", onClick: closeModal },
+      { label: "Kirim Revisi", cls: "btn-danger", onClick: () => { const note = val("fRevNote"); closeModal(); reviewOpname(idOpname, "REVISI", note); } }
+    ]);
+  }
+
+  async function reviewOpname(idOpname, status, catatan) {
+    showLoading("Memproses review opname...");
+    try {
+      const res = await apiPost({
+        action: "reviewOpname",
+        actor_username: currentUsername,
+        id_opname: idOpname,
+        status_approval: status,
+        catatan_reviewer: catatan
+      });
+      showToast(res.message, "success");
+      loadDashboardData();
+    } catch (err) {
+      hideLoading();
+      showToast(err.message, "error");
+    }
+  }
+
+  function showDialogTermin() {
+    const sum = dashboardData?.summary || {};
+    const kontrakEfektif = Number(sum.nilai_kontrak_efektif || 0);
+    const progNow = Number(sum.progres_fisik_persen || 0);
+
+    const html = `
+      <div style="background:#F1F5F9;padding:10px;border-radius:8px;font-size:12.5px;margin-bottom:12px;">
+        Progres Approved saat ini: <strong>${progNow}%</strong><br>
+        Nilai Kontrak Efektif: <strong>${formatRp(kontrakEfektif)}</strong>
+      </div>
+      <div class="form-group"><label>Nama Termin</label><input id="fTrmNama" class="form-control" placeholder="misal: Termin 1 - 50%"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="form-group"><label>Syarat Progres Minimal (%)</label><input id="fTrmSyarat" type="number" step="any" class="form-control" value="50"></div>
+        <div class="form-group"><label>Persentase Tagihan (%)</label><input id="fTrmPersen" type="number" step="any" class="form-control" value="30"></div>
+      </div>
+      <div class="form-group"><label>Nominal Tagihan (Rp) — kosongkan untuk hitung otomatis</label><input id="fTrmNom" type="number" class="form-control"></div>
+    `;
+    openModal("Buat Progress Claim (Termin)", html, [
+      { label: "Batal", cls: "btn-outline", onClick: closeModal },
+      {
+        label: "Ajukan Termin", cls: "btn-primary", onClick: async () => {
+          const syarat = numVal("fTrmSyarat");
+          if (progNow < syarat) {
+            showToast(`Progres (${progNow}%) belum memenuhi syarat termin (${syarat}%).`, "error");
+            return;
+          }
+          const persenTagih = numVal("fTrmPersen");
+          const rawNom = val("fTrmNom");
+          const nominalFinal = rawNom ? Number(rawNom) : (kontrakEfektif * persenTagih / 100);
+          showLoading("Membuat pengajuan termin...");
+          try {
+            const res = await apiPost({
+              action: "saveTermin",
+              actor_username: currentUsername,
+              id_proyek: selectedProyekId,
+              nama_termin: val("fTrmNama"),
+              syarat_progres: syarat,
+              progres_saat_klaim: progNow,
+              persentase_tagihan: persenTagih,
+              nominal_tagihan: nominalFinal
+            });
+            closeModal();
+            showToast(res.message, "success");
+            loadDashboardData();
+          } catch (err) {
+            hideLoading();
+            showToast(err.message, "error");
+          }
+        }
+      }
+    ]);
+  }
+
+  async function approveTermin(idTermin, decision) {
+    showLoading("Memproses approval termin...");
+    try {
+      const res = await apiPost({ action: "approveTermin", actor_username: currentUsername, id_termin: idTermin, status_approval: decision });
+      showToast(res.message, "success");
+      loadDashboardData();
+    } catch (err) {
+      hideLoading();
+      showToast(err.message, "error");
+    }
+  }
+
+  async function updateBayarTermin(idTermin, statusBayar) {
+    showLoading("Memperbarui status pembayaran...");
+    try {
+      const res = await apiPost({ action: "updateStatusBayarTermin", actor_username: currentUsername, id_termin: idTermin, status_bayar: statusBayar });
+      showToast(res.message, "success");
+      loadDashboardData();
+    } catch (err) {
+      hideLoading();
+      showToast(err.message, "error");
+    }
+  }
+
+  function showDialogAddendum() {
+    const html = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="form-group"><label>Tipe Addendum</label>
+          <select id="fAddTipe" class="form-control"><option value="TAMBAH">TAMBAH</option><option value="KURANG">KURANG</option></select>
+        </div>
+        <div class="form-group"><label>Kategori</label>
+          <select id="fAddKat" class="form-control">
+            <option>Struktur</option><option>Dinding</option><option>Finishing</option><option>MEP</option><option>Tambahan Klien</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Uraian Pekerjaan Tambah/Kurang</label><input id="fAddUraian" class="form-control"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="form-group"><label>Volume</label><input id="fAddVol" type="number" step="any" class="form-control"></div>
+        <div class="form-group"><label>Satuan</label><input id="fAddSat" class="form-control" placeholder="m2 / ls / unit"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="form-group"><label>Harga Satuan Material (Rp)</label><input id="fAddHMat" type="number" class="form-control"></div>
+        <div class="form-group"><label>Harga Satuan Upah (Rp)</label><input id="fAddHUpah" type="number" class="form-control"></div>
+      </div>
+      <div class="form-group"><label>Alasan / Permintaan Klien</label><input id="fAddAlasan" class="form-control"></div>
+    `;
+    openModal("Ajukan Addendum Proyek", html, [
+      { label: "Batal", cls: "btn-outline", onClick: closeModal },
+      {
+        label: "Ajukan", cls: "btn-primary", onClick: async () => {
+          showLoading("Mengirim pengajuan addendum...");
+          try {
+            const res = await apiPost({
+              action: "saveAddendum",
+              actor_username: currentUsername,
+              id_proyek: selectedProyekId,
+              tipe: val("fAddTipe"),
+              kategori: val("fAddKat"),
+              uraian: val("fAddUraian"),
+              volume: numVal("fAddVol"),
+              satuan: val("fAddSat"),
+              harga_material: numVal("fAddHMat"),
+              harga_upah: numVal("fAddHUpah"),
+              alasan: val("fAddAlasan")
+            });
+            closeModal();
+            showToast(res.message, "success");
+            loadDashboardData();
+          } catch (err) {
+            hideLoading();
+            showToast(err.message, "error");
+          }
+        }
+      }
+    ]);
+  }
+
+  async function reviewAddendum(idAddendum, decision) {
+    showLoading("Memproses addendum...");
+    try {
+      const res = await apiPost({ action: "reviewAddendum", actor_username: currentUsername, id_addendum: idAddendum, status_approval: decision });
+      showToast(res.message, "success");
+      loadDashboardData();
+    } catch (err) {
+      hideLoading();
+      showToast(err.message, "error");
+    }
+  }
+
+  function showDialogUser(existing) {
+    const dis = currentRole !== "OWNER" ? "disabled" : "";
+    const html = `
+      <div class="form-group"><label>Nama Lengkap</label><input id="fUsrNama" class="form-control" value="${escAttr(existing?.nama_lengkap)}"></div>
+      <div class="form-group"><label>Username</label><input id="fUsrUser" class="form-control" value="${escAttr(existing?.username)}"></div>
+      <div class="form-group"><label>Email</label><input id="fUsrEmail" type="email" class="form-control" value="${escAttr(existing?.email)}"></div>
+      <div class="form-group"><label>${existing ? 'Password Baru (kosongkan jika tetap)' : 'Password'}</label><input id="fUsrPass" type="password" class="form-control"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="form-group"><label>Role / Peran</label>
+          <select id="fUsrRole" class="form-control" ${dis}>
+            ${["OWNER", "ADMIN", "MANDOR"].map(r => `<option value="${r}" ${existing?.role === r ? 'selected' : ''}>${r}</option>`).join("")}
+          </select>
+        </div>
+        <div class="form-group"><label>Status Akun</label>
+          <select id="fUsrStat" class="form-control" ${dis}>
+            ${["AKTIF", "NONAKTIF"].map(s => `<option value="${s}" ${existing?.status === s ? 'selected' : ''}>${s}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Akses Proyek (ALL atau kode proyek, misal PRJ-001)</label>
+        <input id="fUsrAkses" class="form-control" value="${escAttr(existing?.proyek_akses || 'ALL')}" ${dis}>
+      </div>
+    `;
+    openModal(existing ? "Edit Data Pengguna" : "Tambah Pengguna Baru", html, [
+      { label: "Batal", cls: "btn-outline", onClick: closeModal },
+      {
+        label: "Simpan", cls: "btn-primary", onClick: async () => {
+          showLoading("Menyimpan data pengguna...");
+          try {
+            const payload = {
+              action: "saveUser",
+              actor_username: currentUsername,
+              nama_lengkap: val("fUsrNama"),
+              username: val("fUsrUser"),
+              email: val("fUsrEmail"),
+              password: val("fUsrPass"),
+              role: val("fUsrRole"),
+              status: val("fUsrStat"),
+              proyek_akses: val("fUsrAkses")
+            };
+            if (existing) payload.id_user = existing.id_user;
+            const res = await apiPost(payload);
+            closeModal();
+            showToast(res.message, "success");
+            loadDashboardData();
+          } catch (err) {
+            hideLoading();
+            showToast(err.message, "error");
+          }
+        }
+      }
+    ]);
+  }
+
+  function showDialogPengaturan() {
+    const s = dashboardData?.settings || {};
+    const html = `
+      <div class="form-group"><label>Nama Perusahaan Kontraktor</label><input id="fSetComp" class="form-control" value="${escAttr(s.NAMA_PERUSAHAAN)}"></div>
+      <div class="form-group"><label>Alamat Perusahaan</label><input id="fSetAddr" class="form-control" value="${escAttr(s.ALAMAT_PERUSAHAAN)}"></div>
+      <div class="form-group"><label>Telepon / WhatsApp</label><input id="fSetTelp" class="form-control" value="${escAttr(s.TELEPON)}"></div>
+      <div class="form-group"><label>Rekening Bank (untuk Invoice)</label><input id="fSetBank" class="form-control" value="${escAttr(s.REKENING_BANK)}"></div>
+      <div class="form-group"><label>Radius Default GPS (meter)</label><input id="fSetRad" type="number" class="form-control" value="${escAttr(s.RADIUS_GPS_METER || '150')}"></div>
+      <div class="form-group"><label>ID Folder Google Drive Foto</label><input id="fSetDrive" class="form-control" value="${escAttr(s.DRIVE_FOLDER_ID)}"></div>
+    `;
+    openModal("Pengaturan Sistem & Drive", html, [
+      { label: "Batal", cls: "btn-outline", onClick: closeModal },
+      {
+        label: "Simpan", cls: "btn-primary", onClick: async () => {
+          showLoading("Menyimpan pengaturan...");
+          try {
+            const res = await apiPost({
+              action: "savePengaturan",
+              actor_username: currentUsername,
+              settings: {
+                NAMA_PERUSAHAAN: val("fSetComp"),
+                ALAMAT_PERUSAHAAN: val("fSetAddr"),
+                TELEPON: val("fSetTelp"),
+                REKENING_BANK: val("fSetBank"),
+                RADIUS_GPS_METER: val("fSetRad"),
+                DRIVE_FOLDER_ID: val("fSetDrive")
+              }
+            });
+            closeModal();
+            showToast(res.message, "success");
+            loadDashboardData();
+          } catch (err) {
+            hideLoading();
+            showToast(err.message, "error");
+          }
+        }
+      }
+    ]);
+  }
+
+  /* ==================== LIVE CAMERA + GPS BURN-IN WATERMARK (CANVAS) ==================== */
+  function openLiveCamera(tag, itemLabel, callback) {
+    camTag = tag;
+    camItemLabel = itemLabel;
+    camCallback = callback;
+    liveGps = { lat: 0, lng: 0, dist: 0, addr: "Mendeteksi GPS..." };
+
+    document.getElementById("cameraModalTitle").textContent = "Live Camera • " + tag;
+    document.getElementById("cameraBackdrop").classList.remove("hidden");
+    document.getElementById("camFallbackBox").classList.add("hidden");
+    document.getElementById("camFileInput").value = "";
+
+    detectLiveGps();
+    startCameraStream();
+
+    document.getElementById("camFileInput").onchange = (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => finalizeWatermarkedImage(img);
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+  }
+
+  function detectLiveGps() {
+    const badge = document.getElementById("camGpsBadge");
+    badge.textContent = "Mendeteksi koordinat GPS...";
+    if (!navigator.geolocation) {
+      liveGps.addr = "Browser tidak mendukung GPS";
+      badge.textContent = liveGps.addr;
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      const prj = dashboardData?.active_project || {};
+      const prjLat = Number(prj.lat || 0);
+      const prjLng = Number(prj.lng || 0);
+      const maxRad = Number(prj.radius_meter || 150);
+      const dist = (lat && prjLat) ? hitungJarakMeter(lat, lng, prjLat, prjLng) : 0;
+
+      let addr = "Koordinat GPS terdeteksi";
+      try {
+        const geoRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=id`);
+        const geoJson = await geoRes.json();
+        if (geoJson && geoJson.display_name) addr = geoJson.display_name;
+      } catch (_) {}
+
+      liveGps = { lat, lng, dist, addr };
+      if (lat && prjLat && dist > maxRad) {
+        badge.style.background = "#FEE2E2";
+        badge.style.color = "#991B1B";
+        badge.textContent = `PERINGATAN RADIUS: Jarak ${Math.round(dist)} m dari titik proyek (batas ${maxRad} m) | ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      } else {
+        badge.style.background = "#DCFCE7";
+        badge.style.color = "#166534";
+        badge.textContent = `GPS Terkunci: ${lat.toFixed(5)}, ${lng.toFixed(5)} (Jarak: ${Math.round(dist)} m)`;
+      }
+    }, () => {
+      liveGps.addr = "GPS belum aktif / izin ditolak";
+      badge.textContent = liveGps.addr;
+    }, { enableHighAccuracy: true, timeout: 10000 });
+  }
+
+  async function startCameraStream() {
+    stopCameraStream();
+    const video = document.getElementById("camVideo");
+    const fallback = document.getElementById("camFallbackBox");
+    const btnSnap = document.getElementById("btnSnapPhoto");
+    const btnSwitch = document.getElementById("btnSwitchCam");
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      video.classList.add("hidden");
+      btnSnap.classList.add("hidden");
+      btnSwitch.classList.add("hidden");
+      fallback.classList.remove("hidden");
+      return;
+    }
+    try {
+      activeStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: camFacingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
+        audio: false
+      });
+      video.srcObject = activeStream;
+      video.classList.remove("hidden");
+      btnSnap.classList.remove("hidden");
+      btnSwitch.classList.remove("hidden");
+      fallback.classList.add("hidden");
+    } catch (_) {
+      video.classList.add("hidden");
+      btnSnap.classList.add("hidden");
+      btnSwitch.classList.add("hidden");
+      fallback.classList.remove("hidden");
+    }
+  }
+
+  function switchCameraFacing() {
+    camFacingMode = camFacingMode === "environment" ? "user" : "environment";
+    startCameraStream();
+  }
+
+  function snapLivePhoto() {
+    const video = document.getElementById("camVideo");
+    if (!video.videoWidth) {
+      showToast("Kamera belum siap.", "error");
+      return;
+    }
+    finalizeWatermarkedImage(video);
+  }
+
+  function finalizeWatermarkedImage(sourceEl) {
+    const srcW = sourceEl.videoWidth || sourceEl.naturalWidth || sourceEl.width;
+    const srcH = sourceEl.videoHeight || sourceEl.naturalHeight || sourceEl.height;
+    const maxDim = 1080;
+    const ratio = (srcW > maxDim || srcH > maxDim) ? (maxDim / Math.max(srcW, srcH)) : 1;
+    const w = Math.round(srcW * ratio);
+    const h = Math.round(srcH * ratio);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(sourceEl, 0, 0, w, h);
+
+    // Burn-in Watermark identik dengan Android MainActivity.kt
+    const prjName = dashboardData?.active_project?.nama_proyek || "-";
+    const now = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    const ts = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} WIB`;
+
+    const lines = [
+      `SIM RAB & OPNAME | ${camTag}`,
+      `Proyek: ${prjName} | Item: ${camItemLabel}`,
+      `Waktu: ${ts} | Petugas: ${currentNama}`,
+      `GPS: ${liveGps.lat.toFixed(5)}, ${liveGps.lng.toFixed(5)} (Jarak: ${Math.round(liveGps.dist)} m)`,
+      `Lokasi: ${String(liveGps.addr || "-").slice(0, 72)}`
+    ];
+
+    const textSize = Math.max(16, Math.min(30, Math.round(w * 0.024)));
+    const lineHeight = textSize * 1.45;
+    const padding = textSize * 0.8;
+    const boxHeight = (lines.length * lineHeight) + (padding * 2);
+    const top = h - boxHeight;
+
+    ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+    ctx.fillRect(0, top, w, boxHeight);
+    ctx.fillStyle = "#F59E0B";
+    ctx.fillRect(0, top, w, 6);
+
+    ctx.font = `bold ${textSize}px sans-serif`;
+    lines.forEach((line, idx) => {
+      ctx.fillStyle = idx === 0 ? "#FDE68A" : "#FFFFFF";
+      const y = top + padding + ((idx + 1) * lineHeight) - (lineHeight * 0.25);
+      ctx.fillText(line, padding, y);
+    });
+
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+    const base64 = dataUrl.replace(/^data:image\/\w+;base64,/, "");
+    const cb = camCallback;
+    closeLiveCamera();
+    if (cb) {
+      cb({ dataUrl, base64, lat: liveGps.lat, lng: liveGps.lng, dist: liveGps.dist, addr: liveGps.addr });
+    }
+  }
+
+  function stopCameraStream() {
+    if (activeStream) {
+      activeStream.getTracks().forEach(t => t.stop());
+      activeStream = null;
+    }
+  }
+
+  function closeLiveCamera() {
+    stopCameraStream();
+    document.getElementById("cameraBackdrop").classList.add("hidden");
+    camCallback = null;
+  }
+
+  function hitungJarakMeter(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const toRad = d => d * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  /* ==================== GENERATOR PDF (BAO, INVOICE, LABA-RUGI) ==================== */
+  function cetakPdfBao() {
+    if (!dashboardData || !dashboardData.active_project) return;
+    const prj = dashboardData.active_project;
+    const set = dashboardData.settings || {};
+    const sum = dashboardData.summary || {};
+    const items = dashboardData.rab_items || [];
+
+    const lines = [
+      set.NAMA_PERUSAHAAN || "KONTRAKTOR",
+      set.ALAMAT_PERUSAHAAN || "",
+      "============================================================",
+      "BERITA ACARA OPNAME PROGRES FISIK (BAO)",
+      `Proyek : ${prj.nama_proyek}`,
+      `Klien  : ${prj.klien}`,
+      `Tanggal: ${new Date().toLocaleDateString("id-ID")}`,
+      `Progres Kumulatif Approved: ${sum.progres_fisik_persen || 0}%`,
+      "------------------------------------------------------------"
+    ];
+    items.forEach((it, idx) => {
+      lines.push(`${idx + 1}. [${it.kategori}] ${it.uraian}`);
+      lines.push(`   Vol: ${it.volume} ${it.satuan} | Bobot: ${it.bobot_persen}% | Progres: ${it.progres_terakhir}%`);
+    });
+    lines.push("------------------------------------------------------------");
+    lines.push("Disetujui oleh Owner / Kontraktor & Perwakilan Klien");
+
+    saveLinesAsPdf(`BAO_${prj.id_proyek}_${Date.now()}.pdf`, lines);
+  }
+
+  function cetakPdfInvoiceTermin(t) {
+    if (!dashboardData || !dashboardData.active_project) return;
+    const prj = dashboardData.active_project;
+    const set = dashboardData.settings || {};
+    const sum = dashboardData.summary || {};
+
+    const lines = [
+      set.NAMA_PERUSAHAAN || "KONTRAKTOR",
+      set.ALAMAT_PERUSAHAAN || "",
+      `Telp: ${set.TELEPON || "-"}`,
+      "============================================================",
+      "INVOICE PROGRESS CLAIM / TAGIHAN TERMIN",
+      `No. Termin    : ${t.id_termin} - ${t.nama_termin}`,
+      `Tanggal       : ${t.tanggal_pengajuan}`,
+      `Kepada Yth.   : ${prj.klien}`,
+      `Proyek        : ${prj.nama_proyek}`,
+      "------------------------------------------------------------",
+      `Nilai Kontrak Efektif : ${formatRp(sum.nilai_kontrak_efektif || 0)}`,
+      `Progres Saat Klaim    : ${t.progres_saat_klaim}% (Syarat: ${t.syarat_progres}%)`,
+      `Persentase Tagihan    : ${t.persentase_tagihan}%`,
+      `TOTAL TAGIHAN         : ${formatRp(t.nominal_tagihan)}`,
+      `Status Pembayaran     : ${t.status_bayar}`,
+      "------------------------------------------------------------",
+      "Pembayaran mohon ditransfer ke:",
+      set.REKENING_BANK || "-"
+    ];
+    saveLinesAsPdf(`INVOICE_${t.id_termin}.pdf`, lines);
+  }
+
+  function cetakPdfLabaRugi() {
+    if (!dashboardData || !dashboardData.active_project) return;
+    const prj = dashboardData.active_project;
+    const set = dashboardData.settings || {};
+    const sum = dashboardData.summary || {};
+
+    const lines = [
+      set.NAMA_PERUSAHAAN || "KONTRAKTOR",
+      "============================================================",
+      "LAPORAN BUKU KAS & LABA-RUGI PROYEK",
+      `Proyek  : ${prj.nama_proyek} (${prj.klien})`,
+      `Dicetak : ${new Date().toLocaleString("id-ID")}`,
+      "------------------------------------------------------------",
+      `Nilai Kontrak Awal      : ${formatRp(sum.nilai_kontrak || 0)}`,
+      `Addendum Disetujui      : ${formatRp(sum.addendum_approved || 0)}`,
+      `Nilai Kontrak Efektif   : ${formatRp(sum.nilai_kontrak_efektif || 0)}`,
+      `Total RAB (Estimasi)    : ${formatRp(sum.total_rab || 0)}`,
+      "------------------------------------------------------------",
+      `Realisasi Material      : ${formatRp(sum.total_realisasi_material || 0)}`,
+      `Realisasi Upah & Kasbon : ${formatRp(sum.total_realisasi_upah || 0)}`,
+      `Total Pengeluaran       : ${formatRp(sum.total_realisasi || 0)}`,
+      `Variance RAB            : ${formatRp(sum.variance_anggaran || 0)}`,
+      "------------------------------------------------------------",
+      `Kas Masuk (Termin Lunas): ${formatRp(sum.total_termin_lunas || 0)}`,
+      `Saldo Kas Berjalan      : ${formatRp(sum.saldo_kas_proyek || 0)}`,
+      `Proyeksi Laba Bersih    : ${formatRp(sum.estimasi_laba || 0)}`
+    ];
+    saveLinesAsPdf(`LABARUGI_${prj.id_proyek}_${Date.now()}.pdf`, lines);
+  }
+
+  function saveLinesAsPdf(fileName, lines) {
+    if (window.jspdf && window.jspdf.jsPDF) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: "pt", format: "a4" });
+      doc.setFont("courier", "normal");
+      doc.setFontSize(10.5);
+      let y = 45;
+      lines.forEach(line => {
+        const wrapped = doc.splitTextToSize(String(line), 530);
+        wrapped.forEach(wLine => {
+          if (y > 795) {
+            doc.addPage();
+            y = 45;
+          }
+          doc.text(wLine, 32, y);
+          y += 16;
+        });
+      });
+      doc.save(fileName);
+      showToast("PDF berhasil diunduh: " + fileName, "success");
+    } else {
+      const win = window.open("", "_blank");
+      win.document.write(`<pre style="font-family:monospace;font-size:13px;padding:24px;">${esc(lines.join("\n"))}</pre>`);
+      win.document.close();
+      win.print();
+    }
+  }
+
+  /* ==================== PORTAL KLIEN PUBLIK (READ-ONLY) ==================== */
+  function promptOpenClientPortal() {
+    const kode = prompt("Masukkan Kode Proyek (contoh: PRJ-001):", "PRJ-001");
+    if (kode && kode.trim()) {
+      openClientPortal(kode.trim());
+    }
+  }
+
+  async function openClientPortal(idProyek) {
+    document.getElementById("layoutLogin").classList.add("hidden");
+    document.getElementById("layoutMain").classList.add("hidden");
+    document.getElementById("layoutClientPortal").classList.remove("hidden");
+
+    showLoading("Memuat portal progres klien...");
+    try {
+      const res = await apiGet({ action: "getClientPortal", id_proyek: idProyek });
+      hideLoading();
+      document.getElementById("clientCompany").textContent = res.perusahaan || "PORTAL PROGRES KLIEN";
+      document.getElementById("clientProjectTitle").textContent = `${res.proyek.nama_proyek} — ${res.proyek.klien}`;
+
+      const itemsRows = (res.items || []).map(it => `
+        <tr>
+          <td>${esc(it.kategori)}</td>
+          <td><strong>${esc(it.uraian)}</strong></td>
+          <td>${it.volume} ${esc(it.satuan)}</td>
+          <td>${it.bobot_persen}%</td>
+          <td><strong>${it.progres_persen}%</strong></td>
+        </tr>
+      `).join("") || '<tr><td colspan="5">Belum ada rincian pekerjaan.</td></tr>';
+
+      const terminRows = (res.termin || []).map(t => `
+        <tr>
+          <td>${esc(t.nama_termin)}</td>
+          <td>${t.progres_saat_klaim}%</td>
+          <td>${formatRp(t.nominal_tagihan)}</td>
+          <td><span class="status-badge" style="background:${t.status_bayar === 'LUNAS' ? '#16A34A' : '#1E3A8A'}">${esc(t.status_bayar)}</span></td>
+        </tr>
+      `).join("") || '<tr><td colspan="4">Belum ada termin disetujui.</td></tr>';
+
+      const galeriHtml = (res.galeri_opname || []).map(o => `
+        <div class="info-card">
+          <div class="info-card-head">
+            <div class="info-card-title">${esc(o.id_opname)} • Progres ${o.progres_persen}%</div>
+            <span class="status-badge" style="background:#16A34A;">APPROVED</span>
+          </div>
+          <div class="info-card-body">Waktu: ${esc(o.tanggal)} | Lokasi: ${esc(o.alamat_gps || "-")}\nCatatan: ${esc(o.catatan || "-")}</div>
+          <div class="photo-grid-2" style="margin-top:10px;">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">SEBELUM</div>
+              <img src="${escAttr(o.foto_sebelum_url)}" class="photo-preview-img" referrerpolicy="no-referrer" />
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">SESUDAH</div>
+              <img src="${escAttr(o.foto_sesudah_url)}" class="photo-preview-img" referrerpolicy="no-referrer" />
+            </div>
+          </div>
+        </div>
+      `).join("") || '<div class="empty-state">Belum ada foto opname yang disetujui.</div>';
+
+      document.getElementById("clientPortalBody").innerHTML = `
+        <div class="card">
+          <div style="font-size:12px;color:#64748B;">Lokasi: ${esc(res.proyek.alamat || "-")} | Status: <strong>${esc(res.proyek.status_proyek || "-")}</strong></div>
+          <div class="prog-label" style="margin-top:10px;">
+            <span>Progres Fisik Kumulatif (Approved)</span>
+            <strong>${res.progres_kumulatif}%</strong>
+          </div>
+          <div class="prog-track"><div class="prog-fill" style="width:${Math.min(100, res.progres_kumulatif)}%;background:#16A34A;"></div></div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:800;margin-bottom:10px;">Progres Item Pekerjaan</div>
+          <div class="table-wrap">
+            <table class="clean-table">
+              <thead><tr><th>Kategori</th><th>Uraian</th><th>Volume</th><th>Bobot</th><th>Progres</th></tr></thead>
+              <tbody>${itemsRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:800;margin-bottom:10px;">Riwayat Termin Disetujui</div>
+          <div class="table-wrap">
+            <table class="clean-table">
+              <thead><tr><th>Termin</th><th>Progres</th><th>Tagihan</th><th>Status</th></tr></thead>
+              <tbody>${terminRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-title">Galeri Foto Opname Lapangan (GPS Watermark)</div>
+        ${galeriHtml}
+      `;
+    } catch (err) {
+      hideLoading();
+      showToast(err.message, "error");
+      exitClientPortal();
+    }
+  }
+
+  function exitClientPortal() {
+    window.history.replaceState({}, "", window.location.pathname);
+    restoreSessionOrShowLogin();
+  }
+
+  /* ==================== UI HELPERS ==================== */
+  function showPhotoPreviewDialog(title, url1, url2, lat, lng) {
+    let html = `
+      <div style="font-size:12px;font-weight:700;margin-bottom:4px;">${url2 ? 'Foto SEBELUM (GPS Watermark)' : 'Foto Dokumentasi'}</div>
+      <img src="${escAttr(url1)}" class="photo-preview-img" referrerpolicy="no-referrer" alt="Foto 1" />
+    `;
+    if (url2) {
+      html += `
+        <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Foto SESUDAH (GPS Watermark)</div>
+        <img src="${escAttr(url2)}" class="photo-preview-img" referrerpolicy="no-referrer" alt="Foto 2" />
+      `;
+    }
+    if (lat && lng) {
+      html += `<a class="btn btn-outline btn-sm btn-block" target="_blank" rel="noopener" href="https://maps.google.com/?q=${lat},${lng}">Buka Titik GPS di Google Maps</a>`;
+    }
+    openModal(title, html, [{ label: "Tutup", cls: "btn-primary", onClick: closeModal }]);
+  }
+
+  function makeInfoCard(title, body, badge, badgeHex, actions = []) {
+    const card = document.createElement("div");
+    card.className = "info-card";
+    card.innerHTML = `
+      <div class="info-card-head">
+        <div class="info-card-title">${esc(title)}</div>
+        <span class="status-badge" style="background:${badgeHex}">${esc(badge)}</span>
+      </div>
+      <div class="info-card-body">${esc(body)}</div>
+    `;
+    if (actions.length > 0) {
+      const row = document.createElement("div");
+      row.className = "info-card-actions";
+      actions.forEach(a => {
+        const btn = document.createElement("button");
+        btn.className = `btn btn-sm ${a.cls || 'btn-primary'}`;
+        btn.textContent = a.label;
+        btn.onclick = a.onClick;
+        row.appendChild(btn);
+      });
+      card.appendChild(row);
+    }
+    return card;
+  }
+
+  function openModal(title, bodyHtml, buttons) {
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalBody").innerHTML = bodyHtml;
+    const footer = document.getElementById("modalFooter");
+    footer.innerHTML = "";
+    buttons.forEach(b => {
+      const btn = document.createElement("button");
+      btn.className = `btn btn-sm ${b.cls || 'btn-primary'}`;
+      btn.textContent = b.label;
+      btn.onclick = b.onClick;
+      footer.appendChild(btn);
+    });
+    document.getElementById("modalBackdrop").classList.remove("hidden");
+  }
+
+  function closeModal() {
+    document.getElementById("modalBackdrop").classList.add("hidden");
+  }
+
+  function showLoading(msg) {
+    document.getElementById("tvLoadingText").textContent = msg || "Memproses...";
+    document.getElementById("layoutLoading").classList.remove("hidden");
+  }
+
+  function hideLoading() {
+    document.getElementById("layoutLoading").classList.add("hidden");
+  }
+
+  function showToast(msg, type = "info") {
+    const box = document.getElementById("toastContainer");
+    const el = document.createElement("div");
+    el.className = "toast-item " + type;
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+
+  function alertColor(status) {
+    const s = String(status || "").toUpperCase();
+    if (s === "MERAH") return "#DC2626";
+    if (s === "KUNING") return "#D97706";
+    return "#16A34A";
+  }
+
+  function formatRp(amount) {
+    return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(amount || 0));
+  }
+
+  function val(id) { return (document.getElementById(id)?.value || "").trim(); }
+  function numVal(id) { const n = Number(document.getElementById(id)?.value); return isNaN(n) ? 0 : n; }
+  function esc(str) {
+    return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function escAttr(str) {
+    return esc(str).replace(/"/g, "&quot;");
+  }
+</script>
+</body>
+</html>
